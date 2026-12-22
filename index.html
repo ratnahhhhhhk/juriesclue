@@ -43,16 +43,16 @@ function show(html,buttons=[]){
   app.querySelectorAll(".cards img").forEach(i=>i.onclick=()=>{const z=document.getElementById("zoom");z.firstElementChild.src=i.src;z.hidden=false});
   scrollTo(0,0);
 }
-const pass=(i,fn,info="")=>show(`${info}${back}<h1>Berikan HP ke ${P[i].name}</h1><p>Pemain lain jangan melihat layar.</p>`,[[`Saya ${P[i].raw}, lanjut`,fn]]);
+const pass=(i,fn,info="")=>P.filter(p=>!p.bot).length===1?fn():show(`${info}${back}<h1>Berikan HP ke ${P[i].name}</h1><p>Pemain lain jangan melihat layar.</p>`,[[`Saya ${P[i].raw}, lanjut`,fn]]);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const PERAN=["mengatur penggunaan dana desa","mengurus data penerima bantuan sosial","membagikan bantuan untuk para petani","menyimpan dan mencatat uang desa","menjual barang untuk proyek desa","seharusnya menegakkan hukum di desa"];
-const AKAL=["meminta bayaran dari warga agar didaftarkan sebagai penerima bantuan","mencoret nama warga miskin dan memasukkan nama kerabat","menjual pupuk bantuan yang seharusnya gratis","membuat catatan belanja yang lebih besar daripada harga sebenarnya","menaikkan harga barang jauh di atas harga pasar, lalu membagi kelebihannya","meminta uang agar sebuah laporan warga tidak diproses"];
-const PETUNJUK=["Angka di laporan tidak cocok dengan nota dan barang yang ada. Perlu dicek siapa pembuat dan penanda tangannya.","Uang tunai perlu dijelaskan: dari siapa, untuk apa, dan kapan diberikan.","Proyek berhenti padahal uang sudah dipakai. Ini tanda awal, belum tentu korupsi.","Ada uang masuk yang tidak sesuai penghasilan. Asal uang harus ditelusuri.","Lelang hanya ada di atas kertas. Perusahaan dan penawarannya perlu diperiksa.","Warga menceritakan yang mereka lihat atau dengar sendiri. Ceritanya perlu dicocokkan dengan bukti lain."];
+const PERAN=["mengatur penggunaan dana desa","mengurus data penerima bantuan sosial","membagikan bantuan untuk kelompok tani","menyimpan dan mencatat uang desa","memasok barang untuk proyek desa","seharusnya menegakkan hukum di desa"];
+const AKAL=["meminta bayaran dari warga agar didaftarkan sebagai penerima bantuan","mencoret nama keluarga miskin dan memasukkan nama kerabatnya","menjual bibit jagung bantuan yang seharusnya gratis","mencatat harga semen dan ongkos kapal lebih mahal dari yang dibayar","menaikkan harga mesin perahu bantuan, lalu membagi kelebihannya","meminta uang agar laporan warga tidak diproses"];
+const PETUNJUK=["Angka di laporan tidak cocok dengan nota dan barang yang tiba di pulau. Perlu dicek siapa pembuat dan penanda tangannya.","Uang tunai perlu dijelaskan: dari siapa, untuk apa, dan kapan diberikan.","Proyek berhenti padahal uang sudah dipakai. Bisa karena barang terlambat akibat cuaca laut, jadi belum tentu korupsi.","Ada uang masuk yang tidak sesuai penghasilan. Asal uang harus ditelusuri.","Lelang hanya ada di atas kertas. Perusahaan dan penawarannya perlu diperiksa.","Warga menceritakan yang mereka lihat atau dengar sendiri. Ceritanya perlu dicocokkan dengan bukti lain."];
 function story(next){
-  show(`<h2>Cerita kasus</h2><div class="box"><p>Desa Sukamaju (fiktif) menerima dana untuk memperbaiki jalan dan membantu warga miskin. Berbulan-bulan kemudian, jalan masih rusak dan banyak warga tidak menerima bantuan.</p><p>Tugas kalian: cari <b>siapa</b> pelakunya, <b>bukti</b> apa yang menunjukkannya, dan <b>di mana</b> bukti itu ditemukan.</p></div><div class="box"><b>Apa itu korupsi?</b><br>Menyalahgunakan jabatan atau kesempatan untuk menguntungkan diri sendiri atau orang lain, sehingga negara atau masyarakat dirugikan. Suap dan pemerasan oleh pejabat juga termasuk.</div>`,[["Mulai menyelidiki",next]]);
+  show(`<h2>Cerita kasus</h2><div class="box"><p>Desa Nusa Karang (fiktif) berada di sebuah pulau di Maluku Barat Daya. Warganya hidup dari melaut, rumput laut, kebun jagung, dan beternak. Desa menerima dana untuk memperbaiki tambatan perahu dan membantu keluarga miskin.</p><p>Berbulan-bulan kemudian, tambatan perahu masih rusak. Hasil laut sulit diangkut, dan banyak keluarga tidak menerima bantuan.</p><p>Tugas kalian: cari <b>siapa</b> pelakunya, <b>bukti</b> apa yang menunjukkannya, dan <b>di mana</b> bukti itu ditemukan.</p></div><div class="box"><b>Apa itu korupsi?</b><br>Menyalahgunakan jabatan atau kesempatan untuk menguntungkan diri sendiri atau orang lain, sehingga negara atau masyarakat dirugikan. Suap dan pemerasan oleh pejabat juga termasuk.</div>`,[["Mulai menyelidiki",next]]);
 }
 function home(){
-  show(`${back}<h1>JurisClue</h1><p>Kasus Tindak Pidana Korupsi. Tebak pelaku, bukti, dan lokasinya.</p><label for="n">Jumlah pemain</label><select id="n"><option>3</option><option>5</option></select><div id="names"></div>`,[["Mulai di 1 HP",start],["Banyak HP",lobby,"alt"],["Cara bermain",rules,"alt"]]);
+  show(`${back}<h1>JurisClue</h1><p>Kasus Tindak Pidana Korupsi. Tebak pelaku, bukti, dan lokasinya.</p><label for="n">Pemain (orang)</label><select id="n"><option value="1">1 (+2 komputer)</option><option value="2">2 (+1 komputer)</option><option value="3" selected>3</option><option value="5">5</option></select><div id="names"></div>`,[["Mulai di 1 HP",start],["Banyak HP",lobby,"alt"],["Cara bermain",rules,"alt"]]);
   const n=document.getElementById("n");
   n.onchange=()=>document.getElementById("names").innerHTML=Array.from({length:+n.value},(_,i)=>`<input aria-label="Nama pemain ${i+1}" placeholder="Nama pemain ${i+1}" maxlength="15">`).join("");
   n.onchange();
@@ -62,6 +62,7 @@ function rules(){
 }
 function start(){
   P=[...document.querySelectorAll("#names input")].map((el,i)=>{const raw=el.value.trim()||"Pemain "+(i+1);return{raw,name:esc(raw),hand:[],marks:new Set(),out:false}});
+  for(let i=1;P.length<3;i++)P.push({raw:"Komputer "+i,name:"Komputer "+i,hand:[],marks:new Set(),out:false,bot:true});
   const rest=[];solution=[];
   KEYS.forEach(k=>{const s=shuffle([0,1,2,3,4,5].map(i=>k+i));solution.push(s.pop());rest.push(...s)});
   shuffle(rest).forEach((c,i)=>{const p=P[i%P.length];p.hand.push(c);p.marks.add(c)});
@@ -69,6 +70,7 @@ function start(){
 }
 function deal(i){
   if(i>=P.length)return pass(turn,menu);
+  if(P[i].bot)return deal(i+1);
   pass(i,()=>show(`<h2>Kartu milik ${P[i].name}</h2>${cards(P[i].hand)}`,[["Sembunyikan kartu",()=>deal(i+1)]]));
 }
 function menu(){
@@ -96,15 +98,30 @@ function suggest(g){
   for(let d=1;d<P.length;d++){const i=(turn+d)%P.length;if(P[i].hand.some(c=>g.includes(c))){s=i;break}none.push(P[i].name)}
   const skipped=none.length?` Tidak punya kartunya: ${none.join(", ")}.`:"";
   log.push(text+skipped+(s<0?" Tidak ada yang bisa menunjukkan kartu.":` ${P[s].name} menunjukkan satu kartu.`));
-  show(`<h2>Bacakan dengan lantang</h2><div class="box">${text}${skipped}</div>${cards(g)}`,[["Lanjut",()=>{
-    if(s<0)return show(`<h2>Tidak ada pemain lain yang punya kartu tersebut</h2>`,[["Kembali ke giliranmu",menu]]);
+  show(`<h2>${P[turn].bot?"Dugaan "+P[turn].name:"Bacakan dengan lantang"}</h2><div class="box">${text}${skipped}</div>${cards(g)}`,[["Lanjut",()=>{
+    if(s<0){
+      const bot=P[turn].bot;
+      if(bot)g.forEach(c=>{if(!P[turn].hand.includes(c))[0,1,2,3,4,5].forEach(i=>{if(c[0]+i!==c)P[turn].marks.add(c[0]+i)})});
+      return show(`<h2>Tidak ada pemain lain yang punya kartu tersebut</h2>`,[[bot?"Lanjut":"Kembali ke giliranmu",bot?next:menu]]);
+    }
+    if(P[s].bot){const own=P[s].hand.filter(c=>g.includes(c));return reveal(s,own[Math.floor(Math.random()*own.length)])}
     pass(s,()=>show(`<h2>Pilih satu kartu untuk ditunjukkan kepada ${P[turn].name}</h2>${cards(P[s].hand.filter(c=>g.includes(c)))}`,P[s].hand.filter(c=>g.includes(c)).map(c=>["Tunjukkan "+nm(c),()=>reveal(s,c)])));
   }]]);
 }
 function reveal(s,c){
+  if(P[turn].bot){P[turn].marks.add(c);return show(`<h2>Kartu sudah ditunjukkan kepada ${P[turn].name}</h2>`,[["Lanjut",next]])}
   pass(turn,()=>{P[turn].marks.add(c);show(`<h2>${P[s].name} menunjukkan:</h2><div style="max-width:240px;margin:auto">${card(c)}</div>`,[["Sudah dicatat, akhiri giliran",next]])},"<p>Kartu sudah dipilih.</p>");
 }
-function next(){do{turn=(turn+1)%P.length}while(P[turn].out);pass(turn,menu)}
+function next(){
+  if(P.every(p=>p.bot||p.out))return finish("Kasus belum terpecahkan");
+  do{turn=(turn+1)%P.length}while(P[turn].out);
+  P[turn].bot?botTurn():pass(turn,menu);
+}
+function botTurn(){
+  const p=P[turn],open=KEYS.map(k=>[0,1,2,3,4,5].map(i=>k+i).filter(c=>!p.marks.has(c)));
+  if(open.every(a=>a.length===1))return finish(`${p.name} menang!`);
+  suggest(open.map(a=>a[Math.floor(Math.random()*a.length)]));
+}
 function confirmFinal(g){
   show(`<h2>Yakin dengan tuduhan ini?</h2>${cards(g)}`,[["Ya, tuduh",()=>{
     if(g.every((c,i)=>c===solution[i]))return finish(`${P[turn].name} menang!`);
@@ -120,8 +137,8 @@ function finish(title){
   <div class="box"><b>Praduga tak bersalah</b><br>Orang yang dituduh dianggap belum bersalah sampai ada putusan pengadilan yang tetap.</div>
   <div class="box"><b>Satu petunjuk tidak cukup</b><br>Hakim memerlukan sedikitnya dua alat bukti yang sah dan keyakinan bahwa terdakwa memang bersalah. Dalam permainan, satu kartu hanya penyederhanaan.</div>
   <div class="box"><b>Dasar hukum (untuk pendamping)</b><br>Pasal 603 dan 604 KUHP (UU 1/2023) serta UU Tipikor (UU 31/1999 jo. UU 20/2001) untuk ketentuan lain seperti gratifikasi.</div>
-  <div class="box"><b>Jika menemukan dugaan korupsi</b><br>Catat kejadian, waktu, dan tempatnya. Simpan bukti yang diperoleh secara sah. Laporkan ke KPK, kejaksaan, kepolisian, atau Inspektorat daerah.</div>
-  <div class="box"><b>Diskusikan</b><br>Siapa yang dirugikan dalam cerita ini? Bukti apa lagi yang perlu dicari? Apa yang akan kamu lakukan jika melihatnya?</div>
+  <div class="box"><b>Jika menemukan dugaan korupsi</b><br>Catat kejadian, waktu, dan tempatnya. Simpan bukti yang diperoleh secara sah. Bicarakan dengan orang dewasa yang kamu percaya. Laporan bisa disampaikan ke Inspektorat Kabupaten Maluku Barat Daya, kejaksaan, kepolisian, atau KPK.</div>
+  <div class="box"><b>Diskusikan</b><br>Apa akibatnya bagi nelayan dan keluarga di pulau jika dana desa diselewengkan? Bagaimana warga bisa ikut mengawasi, misalnya lewat musyawarah desa? Bukti apa lagi yang perlu dicari?</div>
   <p>Tokoh dan kasus dalam permainan ini fiktif.</p>`,[["Main lagi",home]]);
 }
 // Mode banyak HP: kode yang sama menghasilkan pembagian yang sama
