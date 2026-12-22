@@ -45,6 +45,12 @@ function show(html,buttons=[]){
 }
 const pass=(i,fn,info="")=>show(`${info}${back}<h1>Berikan HP ke ${P[i].name}</h1><p>Pemain lain jangan melihat layar.</p>`,[[`Saya ${P[i].raw}, lanjut`,fn]]);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const PERAN=["mengatur penggunaan dana desa","mengurus data penerima bantuan sosial","membagikan bantuan untuk para petani","menyimpan dan mencatat uang desa","menjual barang untuk proyek desa","seharusnya menegakkan hukum di desa"];
+const AKAL=["meminta bayaran dari warga agar didaftarkan sebagai penerima bantuan","mencoret nama warga miskin dan memasukkan nama kerabat","menjual pupuk bantuan yang seharusnya gratis","membuat catatan belanja yang lebih besar daripada harga sebenarnya","menaikkan harga barang jauh di atas harga pasar, lalu membagi kelebihannya","meminta uang agar sebuah laporan warga tidak diproses"];
+const PETUNJUK=["Angka di laporan tidak cocok dengan nota dan barang yang ada. Perlu dicek siapa pembuat dan penanda tangannya.","Uang tunai perlu dijelaskan: dari siapa, untuk apa, dan kapan diberikan.","Proyek berhenti padahal uang sudah dipakai. Ini tanda awal, belum tentu korupsi.","Ada uang masuk yang tidak sesuai penghasilan. Asal uang harus ditelusuri.","Lelang hanya ada di atas kertas. Perusahaan dan penawarannya perlu diperiksa.","Warga menceritakan yang mereka lihat atau dengar sendiri. Ceritanya perlu dicocokkan dengan bukti lain."];
+function story(next){
+  show(`<h2>Cerita kasus</h2><div class="box"><p>Desa Sukamaju (fiktif) menerima dana untuk memperbaiki jalan dan membantu warga miskin. Berbulan-bulan kemudian, jalan masih rusak dan banyak warga tidak menerima bantuan.</p><p>Tugas kalian: cari <b>siapa</b> pelakunya, <b>bukti</b> apa yang menunjukkannya, dan <b>di mana</b> bukti itu ditemukan.</p></div><div class="box"><b>Apa itu korupsi?</b><br>Menyalahgunakan jabatan atau kesempatan untuk menguntungkan diri sendiri atau orang lain, sehingga negara atau masyarakat dirugikan. Suap dan pemerasan oleh pejabat juga termasuk.</div>`,[["Mulai menyelidiki",next]]);
+}
 function home(){
   show(`${back}<h1>JurisClue</h1><p>Kasus Tindak Pidana Korupsi. Tebak pelaku, bukti, dan lokasinya.</p><label for="n">Jumlah pemain</label><select id="n"><option>3</option><option>5</option></select><div id="names"></div>`,[["Mulai di 1 HP",start],["Banyak HP",lobby,"alt"],["Cara bermain",rules,"alt"]]);
   const n=document.getElementById("n");
@@ -59,7 +65,7 @@ function start(){
   const rest=[];solution=[];
   KEYS.forEach(k=>{const s=shuffle([0,1,2,3,4,5].map(i=>k+i));solution.push(s.pop());rest.push(...s)});
   shuffle(rest).forEach((c,i)=>{const p=P[i%P.length];p.hand.push(c);p.marks.add(c)});
-  turn=0;log=[];deal(0);
+  turn=0;log=[];story(()=>deal(0));
 }
 function deal(i){
   if(i>=P.length)return pass(turn,menu);
@@ -67,7 +73,10 @@ function deal(i){
 }
 function menu(){
   const p=P[turn];
-  show(`<h1>Giliran ${p.name}</h1><h2>Kartumu</h2>${cards(p.hand)}`,[["Ajukan dugaan",()=>choose(false)],["Lembar catatan",notes,"alt"],["Riwayat dugaan",history_,"alt"],["Buat tuduhan akhir",()=>choose(true),"alt"]]);
+  show(`<h1>Giliran ${p.name}</h1><h2>Kartumu</h2>${cards(p.hand)}`,[["Ajukan dugaan",()=>choose(false)],["Lembar catatan",notes,"alt"],["Riwayat dugaan",history_,"alt"],["Buat tuduhan akhir",()=>choose(true),"alt"],["Akhiri permainan",endGame,"alt"]]);
+}
+function endGame(){
+  show(`<h2>Selesaikan permainan?</h2><p>Amplop rahasia akan dibuka untuk semua pemain.</p>`,[["Ya, selesaikan",()=>finish("Permainan diakhiri")],["Batal",menu,"alt"]]);
 }
 function notes(){
   const p=P[turn];
@@ -105,10 +114,14 @@ function confirmFinal(g){
   }],["Ubah pilihan",()=>choose(true),"alt"]]);
 }
 function finish(title){
-  show(`<h1>${title}</h1><h2>Isi amplop rahasia</h2>${cards(solution)}<h2>Belajar hukumnya</h2>
-  <div class="box"><b>Korupsi yang merugikan negara</b><br>Sejak 2 Januari 2026, memperkaya diri secara melawan hukum hingga merugikan keuangan negara diatur dalam Pasal 603 KUHP (UU 1/2023). Penyalahgunaan kewenangan diatur dalam Pasal 604. Ketentuan lain, termasuk gratifikasi, sebagian masih ada di UU Tipikor (UU 31/1999 jo. UU 20/2001).</div>
+  show(`<h1>${title}</h1><h2>Isi amplop rahasia</h2>${cards(solution)}<h2>Cerita di balik kasus</h2><div class="box">${nm(solution[0])}, yang ${PERAN[solution[0][1]]}, ternyata ${AKAL[solution[0][1]]}. Penyelidikan di <b>${nm(solution[2])}</b> mengungkap petunjuk berupa <b>${nm(solution[1]).toLowerCase()}</b>.</div>
+  <div class="box"><b>Arti petunjuk ini</b><br>${PETUNJUK[solution[1][1]]}</div>
+  <h2>Konsep hukum</h2>
+  <div class="box"><b>Praduga tak bersalah</b><br>Orang yang dituduh dianggap belum bersalah sampai ada putusan pengadilan yang tetap.</div>
+  <div class="box"><b>Satu petunjuk tidak cukup</b><br>Hakim memerlukan sedikitnya dua alat bukti yang sah dan keyakinan bahwa terdakwa memang bersalah. Dalam permainan, satu kartu hanya penyederhanaan.</div>
+  <div class="box"><b>Dasar hukum (untuk pendamping)</b><br>Pasal 603 dan 604 KUHP (UU 1/2023) serta UU Tipikor (UU 31/1999 jo. UU 20/2001) untuk ketentuan lain seperti gratifikasi.</div>
   <div class="box"><b>Jika menemukan dugaan korupsi</b><br>Catat kejadian, waktu, dan tempatnya. Simpan bukti yang diperoleh secara sah. Laporkan ke KPK, kejaksaan, kepolisian, atau Inspektorat daerah.</div>
-  <div class="box"><b>Diskusikan</b><br>Apakah satu bukti saja cukup untuk menyatakan seseorang bersalah? Ingat asas praduga tak bersalah.</div>
+  <div class="box"><b>Diskusikan</b><br>Siapa yang dirugikan dalam cerita ini? Bukti apa lagi yang perlu dicari? Apa yang akan kamu lakukan jika melihatnya?</div>
   <p>Tokoh dan kasus dalam permainan ini fiktif.</p>`,[["Main lagi",home]]);
 }
 // Mode banyak HP: kode yang sama menghasilkan pembagian yang sama
@@ -143,11 +156,11 @@ function join(code){
 function enter(code,me,old){
   const d=dealCode(code),hand=d.hands[me-1];
   M={code,me,hand,sol:d.sol,out:old?old.out:false,marks:new Set(old?old.marks:hand)};
-  save();table();
+  save();old?table():story(table);
 }
 function table(){
   show(`<h1>Pemain ${M.me}</h1><p>Kode ${M.code}. Ketuk kartu untuk memperbesar.</p>${cards(M.hand)}${M.out?"<p><b>Tuduhanmu salah. Tetap tunjukkan kartu jika diminta.</b></p>":""}`,
-  [["Lembar catatan",mNotes],...(M.out?[]:[["Tuduhan akhir",mAccuse,"alt"]]),["Buka amplop",mOpen,"alt"],["Keluar",home,"alt"]]);
+  [["Lembar catatan",mNotes],...(M.out?[]:[["Tuduhan akhir",mAccuse,"alt"]]),["Akhiri permainan",mOpen,"alt"],["Keluar",home,"alt"]]);
 }
 function mNotes(){
   show(`<h2>Catatan</h2><p>Centang kartu yang pasti bukan solusi.</p>`+KEYS.map(k=>`<h2>${DATA[k][0]}</h2>`+DATA[k][1].map((t,i)=>`<label><input type="checkbox" value="${k+i}" ${M.marks.has(k+i)?"checked":""}>${t}${M.hand.includes(k+i)?" (kartumu)":""}</label>`).join("")).join(""),[["Kembali",table]]);
@@ -161,7 +174,7 @@ function mAccuse(){
   }],["Batal",table,"alt"]]);
 }
 function mOpen(){
-  show(`<h2>Buka amplop?</h2><p>Lakukan hanya jika permainan sudah selesai.</p>`,[["Ya, buka",()=>mFinish("Kasus ditutup")],["Batal",table,"alt"]]);
+  show(`<h2>Selesaikan permainan?</h2><p>Amplop rahasia akan dibuka. Sepakati dulu dengan pemain lain.</p>`,[["Ya, selesaikan",()=>mFinish("Kasus ditutup")],["Batal",table,"alt"]]);
 }
 function mFinish(title){solution=M.sol;finish(title)}
 onbeforeunload=()=>P.length?true:undefined;
