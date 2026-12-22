@@ -177,7 +177,14 @@ function enter(code,me,old){
 }
 function table(){
   show(`<h1>Pemain ${M.me}</h1><p>Kode ${M.code}. Ketuk kartu untuk memperbesar.</p>${cards(M.hand)}${M.out?"<p><b>Tuduhanmu salah. Tetap tunjukkan kartu jika diminta.</b></p>":""}`,
-  [["Lembar catatan",mNotes],...(M.out?[]:[["Tuduhan akhir",mAccuse,"alt"]]),["Akhiri permainan",mOpen,"alt"],["Keluar",home,"alt"]]);
+  [["Ajukan dugaan",mSuggest],["Lembar catatan",mNotes,"alt"],...(M.out?[]:[["Tuduhan akhir",mAccuse,"alt"]]),["Akhiri permainan",mOpen,"alt"],["Keluar",home,"alt"]]);
+}
+function mSuggest(){
+  show(`<h2>Ajukan dugaan</h2>`+KEYS.map(k=>`<label for="s${k}">${DATA[k][0]}</label><select id="s${k}">${DATA[k][1].map((t,i)=>`<option value="${k+i}">${t}</option>`).join("")}</select>`).join(""),
+  [["Tampilkan dugaan",()=>{
+    const g=KEYS.map(k=>document.getElementById("s"+k).value);
+    show(`<h2>Bacakan dugaanmu</h2><div class="box">Saya menduga <b>${nm(g[0])}</b>, dengan <b>${nm(g[1])}</b>, di <b>${nm(g[2])}</b>.</div>${cards(g)}<p>Pemain berikutnya yang punya salah satu kartu ini memperlihatkannya hanya kepadamu.</p>`,[["Sudah, buka catatan",mNotes],["Kembali",table,"alt"]]);
+  }],["Batal",table,"alt"]]);
 }
 function mNotes(){
   show(`<h2>Catatan</h2><p>Centang kartu yang pasti bukan solusi.</p>`+KEYS.map(k=>`<h2>${DATA[k][0]}</h2>`+DATA[k][1].map((t,i)=>`<label><input type="checkbox" value="${k+i}" ${M.marks.has(k+i)?"checked":""}>${t}${M.hand.includes(k+i)?" (kartumu)":""}</label>`).join("")).join(""),[["Kembali",table]]);
